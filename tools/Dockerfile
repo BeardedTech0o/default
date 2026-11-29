@@ -4,6 +4,11 @@ RUN apk add --no-cache git jq bash \
 USER browse
 WORKDIR /home/browse
 
+# Throwaway exploration container (see the `docker run` comment below) with
+# no service/port to probe, so liveness just confirms the toolchain this
+# image exists for (git/jq/bash) is still intact.
+HEALTHCHECK --interval=5m --timeout=5s --retries=1 CMD git --version || exit 1
+
 # docker build . -f tools/Dockerfile --tag repositories
 # docker run -d --rm --name repositories repositories sleep 3600
 # docker exec -it repositories bash
